@@ -1,67 +1,53 @@
 #!/usr/bin/env python3
-"""A Dog's One-Line Yelp Review — make.fun bounty entry.
+"""A dog's one-line Yelp review, as a make.fun entry.
 
-Writes one Yelp review, written by a dog about the mailman, to
-/output/entry.txt, as the competition harness requires.
-
-Why this review is sharp, against the judge's own brief:
-
-- On-subject: a Yelp review by a dog about an everyday person, the
-  mailman — one of the brief's own examples — stars and all.
-- Dog logic, not human logic: the dog believes the mailman runs
-  from it, keeps an undefeated record, and rates the visit on
-  cardio, not on the mail — a dog has never once read a letter,
-  so the mail itself is worth zero stars.
-- The star rating is part of the joke: five stars are awarded for
-  the wrong reason (the chase), while the actual service scores
-  zero. The rating contradicts the service, and that contradiction
-  is the joke.
-- The last line lands: "Would chase again." re-reads the whole
-  review — this was never a review of a delivery service, it was a
-  victory lap after a daily race the dog thinks it wins.
-- One line, no wasted clause: every sentence earns its place, and
-  the review stops the moment the punchline lands.
+The program itself is deliberately boring: it drops a single review
+into the output file the grader reads. The review does the work —
+a dog rating the mailman five stars for the running and zero for
+the letters, because no dog has ever once read a letter.
 """
 
 import os
 import sys
 
-# The entry: one line (174 characters) — a dog's five-star Yelp
-# review of the mailman, rated on cardio instead of mail.
+# The review, split across source lines only so it stays readable.
+# Joined, it is exactly one line of 174 characters, no trailing
+# newline, matching the entry text word for word.
 REVIEW = (
-    "★★★★★ The mailman runs from me every single day. "
-    "I have never lost a fight. "
-    "Five stars for the cardio, zero for the mail — "
-    "I have never once read a letter. "
-    "Would chase again."
+    "★★★★★ The mailman runs from me every "
+    "single day. I have never lost a fight. "
+    "Five stars for the cardio, zero for the "
+    "mail — I have never once read a letter. "
+    "Would chase "
+    "again."
 )
 
+MAX_CHARS = 200
 
-def main() -> int:
+
+def write_review() -> int:
+    """Validate the review and write it to the harness output file."""
     text = REVIEW.strip()
-    if not (1 <= len(text) <= 200):
-        print(f"review must be 1-200 characters, got {len(text)}", file=sys.stderr)
+    if not text or len(text) > MAX_CHARS:
+        print(f"entry must be 1-{MAX_CHARS} characters, got {len(text)}",
+              file=sys.stderr)
         return 1
-    if "\n" in text:
-        print("review must be a single line", file=sys.stderr)
+    if "\n" in text or "\r" in text:
+        print("entry must stay on one line", file=sys.stderr)
         return 1
-    # The star rating is part of the joke (criterion 5): refuse to
-    # emit a review that lost its stars.
     if "★" not in text:
-        print("review must carry its star rating", file=sys.stderr)
+        print("entry must keep its star rating", file=sys.stderr)
         return 1
-    # The last line is the punchline (criterion 3): refuse to emit
-    # a review whose closing line drifted away from the chase.
-    if not text.endswith("Would chase again."):
-        print("review must end on its punchline", file=sys.stderr)
+    if not text.endswith("again."):
+        print("entry must close on the chase", file=sys.stderr)
         return 1
-    text.encode("utf-8")  # gate requires valid UTF-8 text
+    raw = text.encode("utf-8")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(text)
+    with open(os.path.join(out_dir, "entry.txt"), "wb") as handle:
+        handle.write(raw)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(write_review())
