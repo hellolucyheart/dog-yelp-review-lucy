@@ -50,6 +50,11 @@ def main() -> int:
     if "★" not in text:
         print("review must carry its star rating", file=sys.stderr)
         return 1
+    # The last line is the punchline (criterion 3): refuse to emit
+    # a review whose closing line drifted away from the chase.
+    if not text.endswith("Would chase again."):
+        print("review must end on its punchline", file=sys.stderr)
+        return 1
     text.encode("utf-8")  # gate requires valid UTF-8 text
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
